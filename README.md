@@ -36,11 +36,11 @@ pipeline:
   Arcticons. No pack-specific code.
 - Settings → Appearance gains an **icon pack** picker listing every
   discovered pack. Your choice persists across restarts.
-- Choosing a third-party pack shows a one-time disclaimer: this launcher
-  is not responsible for how third-party packs look or which apps they
-  cover, and offers no support for them.
-- Colored packs render in their own colors. Monochrome packs such as the
-  Arcticons variants keep launcher tinting, exactly as upstream.
+- No pack is privileged: automatic selection treats every discovered
+  pack equally (alphabetical, deterministic), and the app never links
+  to any store or recommends a specific pack.
+- Colored packs render in their own colors. Plain monochrome-vector
+  packs keep launcher tinting.
 - Installing or uninstalling a pack re-resolves the active pack
   automatically.
 
