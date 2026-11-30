@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,10 +34,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lu4p.fokuslauncher.R
 import com.lu4p.fokuslauncher.data.font.CustomFontImportFailure
-import com.lu4p.fokuslauncher.data.iconpack.ArcticonsPackages
 import com.lu4p.fokuslauncher.data.iconpack.IconPackInfo
 import com.lu4p.fokuslauncher.media.MediaNotificationHelper
-import com.lu4p.fokuslauncher.ui.components.FokusAlertDialog
 import com.lu4p.fokuslauncher.ui.components.FokusTextButton
 import com.lu4p.fokuslauncher.ui.home.HomeAppIconMode
 import com.lu4p.fokuslauncher.ui.settings.components.SectionHeader
@@ -64,12 +61,7 @@ fun AppearanceSettingsScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var mediaNotificationAccessTick by remember { mutableIntStateOf(0) }
     var pendingNotificationIndicatorsEnable by remember { mutableStateOf(false) }
-    var showArcticonsInstallDialog by remember { mutableStateOf(false) }
-    var showIconPackDisclaimer by remember { mutableStateOf(false) }
-    var pendingIconPackSelection by remember { mutableStateOf<String?>(null) }
     var packPickerExpanded by remember { mutableStateOf(false) }
-    val iconPackDisclaimerAccepted by
-            viewModel.iconPackDisclaimerAccepted.collectAsStateWithLifecycle()
     val installedIconPacks by
             viewModel.installedIconPacks.collectAsStateWithLifecycle()
     OnResumeEffect(lifecycleOwner) {
@@ -260,24 +252,15 @@ fun AppearanceSettingsScreen(
                         checked = uiState.useArcticonsDrawerIcons && uiState.arcticonsInstalled,
                         onCheckedChange = { checked ->
                             if (checked) {
-                                when {
-                                    !iconPackDisclaimerAccepted &&
-                                                    viewModel.wouldApplyThirdPartyPack() -> {
-                                        // A third-party pack would resolve on enable;
-                                        // require the disclaimer first (issue #295).
-                                        pendingIconPackSelection = null
-                                        showIconPackDisclaimer = true
-                                    }
-                                    // Multiple packs but no explicit selection: enable and
-                                    // open the picker so the user picks, not auto-bind.
-                                    uiState.installedIconPacks.size > 1 &&
-                                                    !viewModel.hasExplicitPackSelection() -> {
-                                        viewModel.setUseArcticonsDrawerIcons(true)
-                                        packPickerExpanded = true
-                                    }
-                                    else -> if (!viewModel.setUseArcticonsDrawerIcons(true)) {
-                                        showArcticonsInstallDialog = true
-                                    }
+                                // Multiple packs but no explicit selection: enable and
+                                // open the picker so the user picks, not auto-bind.
+                                if (uiState.installedIconPacks.size > 1 &&
+                                                !viewModel.hasExplicitPackSelection()
+                                ) {
+                                    viewModel.setUseArcticonsDrawerIcons(true)
+                                    packPickerExpanded = true
+                                } else {
+                                    viewModel.setUseArcticonsDrawerIcons(true)
                                 }
                             } else {
                                 viewModel.setUseArcticonsDrawerIcons(false)
@@ -318,13 +301,7 @@ fun AppearanceSettingsScreen(
                         fieldEnabled = installedIconPacks.isNotEmpty(),
                         itemContent = { pack -> Text(pack.label) },
                         onItemSelected = { pack ->
-                            if (!iconPackDisclaimerAccepted &&
-                                            !ArcticonsPackages.isWhitelisted(pack.packageName)) {
-                                pendingIconPackSelection = pack.packageName
-                                showIconPackDisclaimer = true
-                            } else {
-                                viewModel.setSelectedIconPack(pack.packageName)
-                            }
+                            viewModel.setSelectedIconPack(pack.packageName)
                         },
                 )
             }
@@ -360,7 +337,7 @@ fun AppearanceSettingsScreen(
                     selectedDisplayText = labels.getValue(uiState.homeAppIconMode),
                     itemContent = { mode -> Text(labels.getValue(mode)) },
                     onItemSelected = { mode ->
-                        if (!viewModel.setHomeAppIconMode(mode)) showArcticonsInstallDialog = true
+                        viewModel.setHomeAppIconMode(mode)
                     },
                 )
             }
@@ -454,116 +431,4 @@ fun AppearanceSettingsScreen(
         }
     }
 
-    if (showArcticonsInstallDialog) {
-        FokusAlertDialog(
-                onDismissRequest = { showArcticonsInstallDialog = false },
-                title = {
-                    Text(
-                            stringResource(R.string.settings_arcticons_install_title),
-                            color = MaterialTheme.colorScheme.onBackground,
-                    )
-                },
-                text = {
-                    Text(
-                            stringResource(R.string.settings_arcticons_install_message),
-                            color = MaterialTheme.colorScheme.onBackground,
-                    )
-                },
-                confirmButton = {
-                    FokusTextButton(
-                            onClick = {
-                                showArcticonsInstallDialog = false
-                                viewModel.openArcticonsFdroidInstall()
-                            }
-                    ) {
-                        Text(
-                                stringResource(R.string.settings_arcticons_install_fdroid),
-                                color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-                dismissButton = {
-                    FokusTextButton(
-                            onClick = {
-                                showArcticonsInstallDialog = false
-                                viewModel.openArcticonsPlayStoreInstall()
-                            }
-                    ) {
-                        Text(
-                                stringResource(R.string.settings_arcticons_install_play),
-                                color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-        )
-    }
-
-    if (showIconPackDisclaimer) {
-        var disclaimerChecked by remember { mutableStateOf(false) }
-        FokusAlertDialog(
-                onDismissRequest = {
-                    showIconPackDisclaimer = false
-                    pendingIconPackSelection = null
-                },
-                title = {
-                    Text(
-                            stringResource(R.string.settings_icon_pack_disclaimer_title),
-                            color = MaterialTheme.colorScheme.onBackground,
-                    )
-                },
-                text = {
-                    Column {
-                        Text(
-                                stringResource(R.string.settings_icon_pack_disclaimer_body),
-                                color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                    checked = disclaimerChecked,
-                                    onCheckedChange = { disclaimerChecked = it },
-                            )
-                            Text(
-                                    stringResource(R.string.settings_icon_pack_disclaimer_checkbox),
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    FokusTextButton(
-                            onClick = {
-                                showIconPackDisclaimer = false
-                                pendingIconPackSelection?.let {
-                                    viewModel.acceptIconPackDisclaimerAndSelect(it)
-                                }
-                                pendingIconPackSelection = null
-                                if (!uiState.useArcticonsDrawerIcons) {
-                                    viewModel.setUseArcticonsDrawerIcons(true)
-                                }
-                            },
-                            enabled = disclaimerChecked,
-                    ) {
-                        Text(
-                                stringResource(R.string.settings_icon_pack_disclaimer_accept),
-                                color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-                dismissButton = {
-                    FokusTextButton(
-                            onClick = {
-                                showIconPackDisclaimer = false
-                                pendingIconPackSelection = null
-                            }
-                    ) {
-                        Text(
-                                stringResource(R.string.action_cancel),
-                                color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                },
-        )
-    }
 }

@@ -92,15 +92,7 @@ constructor(
     /** Marks the selected-pack preference read at least once after process start. */
     private val preferencePrimed = AtomicReference<String?>(null)
 
-    /**
-     * Whether third-party packs may become the active pack. Starts false each process;
-     * flipped true once the user accepts the disclaimer. Consent gates third-party icon
-     * rendering itself, not merely picker clicks, so auto-selection can never silently
-     * apply a third-party pack (issue #295 maintainer request).
-     */
-    private val thirdPartyAllowed = AtomicBoolean(false)
-
-    /** Application-scoped collector for persisted consent + selection (see init). */
+    /** Application-scoped collector for persisted selection (see init). */
     private val preferenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Re-resolves the active pack whenever any package changes on device. */
@@ -130,13 +122,8 @@ constructor(
             // Registration refused (restricted environment); settings-visit refresh
             // still works as fallback.
         }
-        // Restore persisted state independent of any ViewModel lifecycle: the drawer and
-        // home read installedPackage long before the settings screen exists.
-        preferenceScope.launch {
-            preferencesManager.iconPackDisclaimerAcceptedFlow.collect { accepted ->
-                if (accepted) setThirdPartyPacksAllowed()
-            }
-        }
+        // Restore the persisted selection independent of any ViewModel lifecycle: the
+        // drawer and home read installedPackage long before the settings screen exists.
         preferenceScope.launch {
             preferencesManager.selectedIconPackFlow.collect { selected ->
                 setSelectedPackage(selected)
@@ -160,18 +147,14 @@ constructor(
     }
 
     /**
-     * The pack actually used for icons. A user selection always wins when installed.
-     * Automatic selection only ever resolves to Arcticons variants unless third-party
-     * packs are allowed; unconsented third-party packs are never auto-applied.
+     * The pack actually used for icons. A user selection always wins when installed;
+     * otherwise automatic selection picks among all discovered packs.
      */
     private fun resolveActivePack(selected: String?): String? {
         if (selected != null && ArcticonsPackages.isPackageInstalled(context.packageManager, selected)) {
             return selected
         }
-        return IconPackPackages.findPreferredInstalledPackage(
-                context.packageManager,
-                thirdPartyAllowed.get(),
-        )
+        return IconPackPackages.findPreferredInstalledPackage(context.packageManager)
     }
 
     /** True when an icon pack (selected, Arcticons, or discovered) is installed. */
@@ -182,7 +165,7 @@ constructor(
      * (Arcticons line icons). Colored packs (Delta etc.) render untinted.
      */
     fun isActivePackMonochrome(): Boolean =
-            installedPackage.value?.let { ArcticonsPackages.isWhitelisted(it) } ?: false
+            installedPackage.value?.let { ArcticonsPackages.isMonochromeVariant(it) } ?: false
 
     /**
      * Drops appfilter + icon caches. Call only when the pack may have changed (install/update /
@@ -201,33 +184,6 @@ constructor(
         if (preferencePrimed.get() == packageName) return
         preferencePrimed.set(packageName)
         invalidate()
-    }
-
-    /** Records disclaimer acceptance; lets third-party packs become the active pack. */
-    fun setThirdPartyPacksAllowed() {
-        if (thirdPartyAllowed.getAndSet(true)) return
-        refreshInstalledPackage()
-    }
-
-    /**
-     * The pack that would resolve as active if third-party packs were permitted
-     * (whether or not the disclaimer was accepted). Pure query: mutates nothing. Used by
-     * the enable-toggle consent gate, which must know whether a third-party pack *would*
-     * become active — the actually-active pack is null until consent is given.
-     */
-    fun wouldResolveToThirdPartyPack(): Boolean {
-        val selected = preferencePrimed.get()
-        if (selected != null &&
-                    ArcticonsPackages.isPackageInstalled(context.packageManager, selected) &&
-                    !ArcticonsPackages.isWhitelisted(selected)
-        ) {
-            return true
-        }
-        val candidate = IconPackPackages.findPreferredInstalledPackage(
-                context.packageManager,
-                thirdPartyAllowed = true,
-        )
-        return candidate != null && !ArcticonsPackages.isWhitelisted(candidate)
     }
 
     /**
@@ -310,7 +266,6 @@ constructor(
                     _installedPackage.value
                             ?: IconPackPackages.findPreferredInstalledPackage(
                                     context.packageManager,
-                                    thirdPartyAllowed.get(),
                             ).also {
                         _installedPackage.value = it
                     }

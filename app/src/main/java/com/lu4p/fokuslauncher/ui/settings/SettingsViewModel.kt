@@ -55,7 +55,6 @@ import java.util.TimeZone
 import com.lu4p.fokuslauncher.data.iconpack.ArcticonsIconPackRepository
 import com.lu4p.fokuslauncher.data.iconpack.IconPackInfo
 import com.lu4p.fokuslauncher.data.iconpack.IconPackPackages
-import com.lu4p.fokuslauncher.data.iconpack.ArcticonsPackages
 import com.lu4p.fokuslauncher.ui.home.HomeAppIconMode
 import com.lu4p.fokuslauncher.data.repository.AppRepository
 import com.lu4p.fokuslauncher.data.util.AppLocaleHelper
@@ -171,8 +170,6 @@ data class SettingsUiState(
         val installedIconPacks: List<IconPackInfo> = emptyList(),
         /** Package name of the user-selected icon pack. Null = automatic selection. */
         val selectedIconPack: String? = null,
-        /** True after the user accepted the third-party icon pack disclaimer. */
-        val iconPackDisclaimerAccepted: Boolean = false,
         /** True when the home wallpaper is not solid black (image or busy wallpaper). */
         val homeUsesPhotoWallpaper: Boolean = false,
         /** Uniform outline stroke in dp on image wallpaper; 0 = launcher defaults per widget. */
@@ -253,11 +250,6 @@ constructor(
     val installedIconPacks: StateFlow<List<IconPackInfo>> =
             _installedIconPacks.asStateFlow()
 
-    val iconPackDisclaimerAccepted =
-            preferencesManager.iconPackDisclaimerAcceptedFlow.stateWhileSubscribedIn(
-                    viewModelScope,
-                    false,
-            )
     val installedFontFamilies: StateFlow<List<String>> = _installedFontFamilies.asStateFlow()
     private val privateSpaceRefreshTick = MutableStateFlow(0)
 
@@ -1286,51 +1278,19 @@ constructor(
         }
     }
 
-    /**
-     * True when enabling icon packs *would* apply a third-party pack (issue #295 consent
-     * gate): a selected third-party pack is installed, or auto-selection would pick one.
-     */
-    fun wouldApplyThirdPartyPack(): Boolean =
-            arcticonsIconPackRepository.wouldResolveToThirdPartyPack()
-
     /** True when the user has no explicit pack selection (automatic mode). */
     fun hasExplicitPackSelection(): Boolean =
             !uiState.value.selectedIconPack.isNullOrBlank()
 
     /**
-     * Applies a user icon pack selection (issue #295). Blank selects automatic mode
-     * (first installed Arcticons variant, else first discovered pack).
+     * Applies a user icon pack selection. Blank selects automatic mode
+     * (first discovered pack alphabetically).
      */
     fun setSelectedIconPack(packageName: String) {
         viewModelScope.launch {
             preferencesManager.setSelectedIconPack(packageName)
             arcticonsIconPackRepository.setSelectedPackage(packageName)
             refreshInstalledIconPacks()
-        }
-    }
-
-    /** Records disclaimer acceptance (once) and applies the pending pack selection. */
-    fun acceptIconPackDisclaimerAndSelect(packageName: String) {
-        viewModelScope.launch {
-            preferencesManager.setIconPackDisclaimerAccepted()
-            arcticonsIconPackRepository.setThirdPartyPacksAllowed()
-            setSelectedIconPack(packageName)
-        }
-    }
-
-    fun openArcticonsFdroidInstall() {
-        openExternalUrl(ArcticonsPackages.FDROID_INSTALL_URL)
-    }
-
-    fun openArcticonsPlayStoreInstall() {
-        val market =
-                Intent(Intent.ACTION_VIEW, Uri.parse(ArcticonsPackages.PLAY_STORE_DETAILS_URI)).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-        try {
-            context.startActivity(market)
-        } catch (_: Exception) {
-            openExternalUrl(ArcticonsPackages.PLAY_STORE_WEB_URL)
         }
     }
 

@@ -4,7 +4,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 
 /**
- * Third-party icon pack discovery.
+ * Icon pack discovery.
  *
  * A package advertises itself as an icon pack by publishing an activity/service intent filter
  * for one of the community-standard actions. Delta, Arcticons, Whicons, and most other packs
@@ -33,15 +33,11 @@ object IconPackPackages {
             )
 
     /**
-     * Returns every installed icon pack: packages advertising a discovery action, plus any
-     * whitelisted Arcticons package as a fallback. Arcticons variants are ordered first so
-     * automatic selection keeps its historic preference.
+     * Returns every installed icon pack: packages advertising a discovery action.
+     * The standard actions cover all mainstream packs, including every Arcticons variant.
      */
     fun findInstalledIconPacks(packageManager: PackageManager): List<IconPackInfo> {
         val seen = LinkedHashSet<String>()
-        for (pkg in ArcticonsPackages.WHITELIST) {
-            if (ArcticonsPackages.isPackageInstalled(packageManager, pkg)) seen.add(pkg)
-        }
         for (action in DISCOVERY_ACTIONS) {
             // No CATEGORY_DEFAULT: icon packs commonly declare the action bare.
             val intent = Intent(action)
@@ -59,21 +55,13 @@ object IconPackPackages {
     }
 
     /**
-     * Automatic pack selection: first Arcticons variant when installed, else the first
-     * discovered pack alphabetically for determinism.
-     *
-     * When [thirdPartyAllowed] is false, only Arcticons variants may be auto-selected;
-     * an unconsented third-party pack is never auto-applied (issue #295).
+     * Automatic pack selection: the first discovered pack alphabetically,
+     * for determinism. All packs are equal; no pack is privileged.
      */
-    fun findPreferredInstalledPackage(
-            packageManager: PackageManager,
-            thirdPartyAllowed: Boolean,
-    ): String? {
-        val packs = findInstalledIconPacks(packageManager)
-        val arcticons = packs.firstOrNull { ArcticonsPackages.isWhitelisted(it.packageName) }
-        if (arcticons != null) return arcticons.packageName
-        if (!thirdPartyAllowed) return null
-        return packs.minByOrNull { it.packageName }?.packageName
+    fun findPreferredInstalledPackage(packageManager: PackageManager): String? {
+        return findInstalledIconPacks(packageManager)
+                .minByOrNull { it.packageName }
+                ?.packageName
     }
 
     private fun infoFor(packageManager: PackageManager, packageName: String): IconPackInfo? {

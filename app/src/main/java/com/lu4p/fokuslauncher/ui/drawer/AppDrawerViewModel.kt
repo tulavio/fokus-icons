@@ -419,7 +419,7 @@ constructor(
 
     /** True when the active pack wants launcher tinting (Arcticons). */
     fun isIconPackMonochrome(activePack: String? = arcticonsIconPackRepository.installedPackage.value) =
-            activePack?.let { ArcticonsPackages.isWhitelisted(it) } ?: false
+            activePack?.let { ArcticonsPackages.isMonochromeVariant(it) } ?: false
 
     /** Latest unfiltered app snapshot; used to prefetch pack icons off the UI path. */
     private var latestAppsSnapshot: List<AppInfo> = emptyList()

@@ -475,11 +475,7 @@
     <string name="pomodoro_pause">Interrompi pomodoro</string>
     <string name="settings_arcticons_drawer_icons">Icone delle app Arcticons</string>
     <string name="settings_arcticons_drawer_icons_subtitle">Mostra Arcticons nell\'elenco delle app e scegli qui sotto lo stile delle icone delle app nella schermata home</string>
-    <string name="settings_arcticons_drawer_icons_subtitle_missing">Richiede Arcticons: tocca per installare</string>
-    <string name="settings_arcticons_install_title">Installare Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher utilizza il pacchetto icone Arcticons per le icone delle app nell\'elenco e nella schermata home. Installa Arcticons da F-Droid o dal Play Store, poi riattiva questa opzione.</string>
-    <string name="settings_arcticons_install_fdroid">Apri F-Droid</string>
-    <string name="settings_arcticons_install_play">Apri Play Store</string>
+    <string name="settings_arcticons_drawer_icons_subtitle_missing">Richiede un pacchetto di icone installato</string>
     <string name="cd_app_icon">Icona dell\'app</string>
     <string name="settings_paypal_title">Offrimi una pausa focus</string>
     <string name="settings_paypal_subtitle">Donazione tramite PayPal — contributi per il caffè benaccetti</string>

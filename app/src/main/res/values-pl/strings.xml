@@ -491,11 +491,7 @@
     <string name="pomodoro_mode_break">Przerwa</string>
     <string name="settings_arcticons_drawer_icons">Ikony aplikacji Arcticons</string>
     <string name="settings_arcticons_drawer_icons_subtitle">Pokazuj ikony Arcticons w szufladzie i wybierz styl ikon aplikacji na ekranie głównym poniżej</string>
-    <string name="settings_arcticons_drawer_icons_subtitle_missing">Wymaga Arcticons — włącz, aby zainstalować</string>
-    <string name="settings_arcticons_install_title">Zainstalować Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher używa paczki ikon Arcticons w szufladzie i dla ikon aplikacji na ekranie głównym. Zainstaluj Arcticons z F-Droida lub Sklepu Play, i wtedy włącz tę opcję ponownie.</string>
-    <string name="settings_arcticons_install_fdroid">Otwórz F-Droida</string>
-    <string name="settings_arcticons_install_play">Otwórz Sklep Play</string>
+    <string name="settings_arcticons_drawer_icons_subtitle_missing">Wymaga zainstalowanej paczki ikon</string>
     <string name="cd_app_icon">Ikona aplikacji</string>
     <string name="settings_paypal_title">Kup mi przerwę na skupienie</string>
     <string name="settings_paypal_subtitle">Napiwki przez PayPal — fundusze na kofeinę mile widziane</string>

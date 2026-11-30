@@ -424,13 +424,12 @@
     <string name="settings_arcticons_drawer_icons_subtitle">Показывать значки Arcticons в меню приложений и выбрать ниже стиль значков приложений на главном экране</string>
     <string name="settings_show_home_air_quality">Показывать индекс качества воздуха</string>
     <string name="settings_look_section_icons">Значки</string>
-    <string name="settings_arcticons_drawer_icons_subtitle_missing">Требует Arcticons — включите для установки</string>
+    <string name="settings_arcticons_drawer_icons_subtitle_missing">Требуется установленный набор значков</string>
     <string name="settings_show_home_air_quality_subtitle">Отображать AQI рядом с температурой</string>
     <string name="pomodoro_notification_dismiss_body">Закройте уведомление, чтобы остановить будильник и начать следующий сеанс</string>
     <string name="pomodoro_notification_active_channel_name">Pomodoro в процессе</string>
     <string name="settings_drawer_behavior_title">Поведение меню приложений</string>
     <string name="pomodoro_notification_active_channel_description">Показывает обратный отсчет во время сеанса</string>
-    <string name="settings_arcticons_install_fdroid">Открыть F-Droid</string>
     <string name="settings_show_home_media_or_pomodoro_exclusive">Элементы управления медиа и Pomodoro используют один слот — может быть включен только один</string>
     <string name="settings_section_apps">Приложения</string>
     <string name="settings_look_section_colors">Цвета</string>
@@ -444,10 +443,8 @@
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минут</item>
     </plurals>
-    <string name="settings_arcticons_install_message">Fokus Launcher использует набор значков Arcticons для значков приложений в меню и на главном экране. Установите Arcticons из F-Droid или Play Store, затем снова включите эту опцию.</string>
     <string name="settings_look_section_wallpaper">Обои</string>
     <string name="pomodoro_play">Запустить Pomodoro</string>
-    <string name="settings_arcticons_install_play">Открыть Play Store</string>
     <string name="settings_paypal_title">Угостить разработчика кофе</string>
     <string name="pomodoro_dismiss_alarm">Отключить будильник</string>
     <string name="settings_show_home_pomodoro_subtitle_grant_notifications">Требуются уведомления — включите, чтобы таймер мог четко оповещать об окончании</string>
@@ -460,7 +457,6 @@
     <string name="pomodoro_notification_dismiss_action">Отключить</string>
     <string name="settings_pomodoro_configure_subtitle">Длительность %1$s и перерывов для домашнего таймера</string>
     <string name="settings_pomodoro_title">Pomodoro</string>
-    <string name="settings_arcticons_install_title">Установить Arcticons?</string>
     <string name="settings_look_section_display">Экран</string>
     <string name="settings_show_home_pomodoro_subtitle">Таймер %1$s вместо элементов управления медиа</string>
     <string name="settings_pomodoro_alarm_sound_default">Будильник по умолчанию</string>

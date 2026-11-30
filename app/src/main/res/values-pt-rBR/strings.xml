@@ -495,11 +495,7 @@
     <string name="settings_home_app_icons_with_label">Ícones e rótulos do Arcticons</string>
     <string name="settings_home_app_icons_only">Somente Arcticons</string>
     <string name="settings_arcticons_drawer_icons_subtitle">Mostrar Arcticons na gaveta de apps e escolher o estilo do ícone do app na tela inicial abaixo</string>
-    <string name="settings_arcticons_drawer_icons_subtitle_missing">Requer Arcticons — ative para instalar</string>
-    <string name="settings_arcticons_install_title">Instalar o Arcticons?</string>
-    <string name="settings_arcticons_install_message">O Fokus Launcher usa o pacote de ícones Arcticons para os ícones dos apps na gaveta de apps e na tela inicial. Instale o Arcticons pela F-Droid ou pela Play Store e tente ativar esta opção novamente.</string>
-    <string name="settings_arcticons_install_fdroid">Abrir F-Droid</string>
-    <string name="settings_arcticons_install_play">Abrir Play Store</string>
+    <string name="settings_arcticons_drawer_icons_subtitle_missing">Requer um pacote de ícones instalado</string>
     <string name="cd_app_icon">Ícone do app</string>
     <string name="visual_style_gold">Dourado</string>
     <string name="settings_paypal_title">Me pague uma pausa para me concentrar</string>

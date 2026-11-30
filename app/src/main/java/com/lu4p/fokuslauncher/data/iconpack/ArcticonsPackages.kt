@@ -3,11 +3,9 @@ package com.lu4p.fokuslauncher.data.iconpack
 import android.content.pm.PackageManager
 
 /**
- * Official Arcticons icon-pack package names only. FokusLauncher intentionally does **not**
- * discover or load arbitrary third-party icon packs.
- *
- * Order is preference for auto-selection when more than one variant is installed (dark-first
- * launcher → prefer white-line Arcticons over Black).
+ * Known monochrome line-icon packs whose glyphs expect launcher tinting.
+ * Render-hint only: this list decides tinting, nothing else. Every pack -
+ * listed or not - is discovered, selectable, and rendered identically.
  */
 object ArcticonsPackages {
     const val NORMAL = "com.donnnno.arcticons"
@@ -16,36 +14,14 @@ object ArcticonsPackages {
     const val YOU_PLAY = "com.donnnno.arcticons.you.play"
     const val DAY_NIGHT = "com.donnnno.arcticons.daynight"
 
-    /** Whitelist used for install detection and icon loading. */
-    val WHITELIST: List<String> =
-            listOf(
-                    NORMAL,
-                    DAY_NIGHT,
-                    YOU,
-                    YOU_PLAY,
-                    BLACK,
-            )
-
-    const val FDROID_INSTALL_URL = "https://f-droid.org/packages/com.donnnno.arcticons/"
-    const val PLAY_STORE_DETAILS_URI = "market://details?id=com.donnnno.arcticons"
-    const val PLAY_STORE_WEB_URL =
-            "https://play.google.com/store/apps/details?id=com.donnnno.arcticons"
-
-    fun isWhitelisted(packageName: String): Boolean = packageName in WHITELIST
-
     /**
-     * Returns the preferred installed Arcticons package, or null if none of the whitelisted
-     * packs are present.
+     * Variants whose drawables are plain vector glyphs (no background layer),
+     * safe to tint with the launcher color. Adaptive-background variants
+     * render untinted.
      */
-    fun findInstalledPackage(packageManager: PackageManager): String? {
-        for (pkg in WHITELIST) {
-            if (isPackageInstalled(packageManager, pkg)) return pkg
-        }
-        return null
-    }
+    val MONOCHROME_VARIANTS: Set<String> = setOf(NORMAL, BLACK, DAY_NIGHT)
 
-    fun isAnyInstalled(packageManager: PackageManager): Boolean =
-            findInstalledPackage(packageManager) != null
+    fun isMonochromeVariant(packageName: String): Boolean = packageName in MONOCHROME_VARIANTS
 
     fun isPackageInstalled(packageManager: PackageManager, packageName: String): Boolean {
         return try {

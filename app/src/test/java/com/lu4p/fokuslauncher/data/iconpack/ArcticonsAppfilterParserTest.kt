@@ -68,11 +68,12 @@ class ArcticonsAppfilterParserTest {
     }
 
     @Test
-    fun whitelist_containsOfficialArcticonsPackagesOnly() {
-        assertTrue(ArcticonsPackages.isWhitelisted(ArcticonsPackages.NORMAL))
-        assertTrue(ArcticonsPackages.isWhitelisted(ArcticonsPackages.BLACK))
-        assertTrue(ArcticonsPackages.isWhitelisted(ArcticonsPackages.YOU))
-        assertTrue(ArcticonsPackages.isWhitelisted(ArcticonsPackages.DAY_NIGHT))
-        assertTrue(!ArcticonsPackages.isWhitelisted("com.example.random.icons"))
+    fun monochromeVariants_coverPlainGlyphPacksOnly() {
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.NORMAL))
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.BLACK))
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.DAY_NIGHT))
+        assertTrue(!ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.YOU))
+        assertTrue(!ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.YOU_PLAY))
+        assertTrue(!ArcticonsPackages.isMonochromeVariant("com.example.random.icons"))
     }
 }

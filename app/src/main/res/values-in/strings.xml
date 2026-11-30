@@ -453,11 +453,7 @@
     <string name="home_countdown_past">Sudah berlalu</string>
     <string name="settings_arcticons_drawer_icons">Ikon aplikasi Arcticons</string>
     <string name="settings_arcticons_drawer_icons_subtitle">Tampilkan Arcticons di laci aplikasi dan pilih gaya ikon aplikasi layar utama di bawah</string>
-    <string name="settings_arcticons_drawer_icons_subtitle_missing">Memerlukan Arcticons—aktifkan untuk menginstal</string>
-    <string name="settings_arcticons_install_title">Instal Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher menggunakan paket ikon Arcticons untuk ikon aplikasi di laci aplikasi dan layar utama. Instal Arcticons dari F-Droid atau Play Store, lalu aktifkan kembali opsi ini.</string>
-    <string name="settings_arcticons_install_fdroid">Buka F-Droid</string>
-    <string name="settings_arcticons_install_play">Buka Play Store</string>
+    <string name="settings_arcticons_drawer_icons_subtitle_missing">Memerlukan paket ikon yang terpasang</string>
     <string name="cd_app_icon">Ikon aplikasi</string>
     <string name="settings_paypal_title">Traktir saya istirahat untuk fokus</string>
     <string name="settings_paypal_subtitle">Berikan tip melalui PayPal—dukungan untuk membeli kafein sangat diterima</string>
