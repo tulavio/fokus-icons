@@ -16,8 +16,9 @@ object ArcticonsPackages {
 
     /**
      * Variants whose drawables are plain vector glyphs (no background layer),
-     * safe to tint with the launcher color. Adaptive-background variants
-     * render untinted.
+     * safe to tint with the launcher color. Adaptive-background variants such
+     * as the Material You packs wrap every glyph in an adaptive icon with a
+     * filled accent background and render untinted.
      */
     val MONOCHROME_VARIANTS: Set<String> = setOf(NORMAL, BLACK, DAY_NIGHT)
 

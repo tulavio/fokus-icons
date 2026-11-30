@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import android.content.res.Resources
+import android.app.WallpaperManager
+import android.os.Build
 import android.graphics.drawable.Drawable
 import android.os.Process
 import android.os.UserHandle
@@ -60,7 +62,18 @@ constructor(
      * Material You dynamic colors applied: packs like Arcticons You reference "?attr"
      * theme colors at inflate time; without a themed context those vectors render blank.
      */
-    private val themedInflationContext: Context by lazy {
+    /**
+     * Holder for the themed inflation context: reset when the wallpaper palette
+     * changes so dynamic colors re-apply on the next decode.
+     */
+    private val themedInflationContextHost = AtomicReference<Context?>(null)
+
+    private val themedInflationContext: Context
+        get() = themedInflationContextHost.get() ?: buildThemedInflationContext().also {
+            themedInflationContextHost.compareAndSet(null, it)
+        }
+
+    private fun buildThemedInflationContext(): Context {
         val wrapped = ContextThemeWrapper(context, R.style.IconPackThemedInflation)
         try {
             DynamicColors::class.java
@@ -69,16 +82,16 @@ constructor(
         } catch (_: Exception) {
             // Material lib without dynamic colors support: static theme attrs still resolve.
         }
-        wrapped
+        return wrapped
     }
     private val loadedPack = AtomicReference<LoadedPack?>(null)
     private val _installedPackage = MutableStateFlow<String?>(null)
     val installedPackage: StateFlow<String?> = _installedPackage.asStateFlow()
 
-    /** appListStableKey → resolved component (or [COMPONENT_MISS] sentinel). */
+    /** appListStableKey â†’ resolved component (or [COMPONENT_MISS] sentinel). */
     private val componentCache = ConcurrentHashMap<String, ComponentName>()
 
-    /** appListStableKey → drawable ConstantState (mapped icon or pack placeholder). */
+    /** appListStableKey â†’ drawable ConstantState (mapped icon or pack placeholder). */
     private val iconConstantStateCache = ConcurrentHashMap<String, Drawable.ConstantState>()
     /** Apps that cannot resolve even the pack placeholder (pack missing / placeholder missing). */
     private val iconMissCache = ConcurrentHashMap.newKeySet<String>()
@@ -94,6 +107,25 @@ constructor(
 
     /** Application-scoped collector for persisted selection (see init). */
     private val preferenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Timestamp of the last wallpaper-palette invalidation (millis). */
+    private val lastWallpaperInvalidation = java.util.concurrent.atomic.AtomicLong(0L)
+
+    /**
+     * Wallpaper (Material You) palette change: themed packs must re-decode so
+     * system accent colors update without re-selecting the pack. Bursts coalesce
+     * into one invalidation per [WALLPAPER_INVALIDATION_DEBOUNCE_MS].
+     */
+    private fun onWallpaperColorsChanged(colors: android.app.WallpaperColors?, which: Int) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val last = lastWallpaperInvalidation.get()
+        if (now - last < WALLPAPER_INVALIDATION_DEBOUNCE_MS) return
+        if (!lastWallpaperInvalidation.compareAndSet(last, now)) return
+        // Re-create the themed inflation context so the new dynamic palette is applied
+        // on the next decode; the old wrapper held the previous color snapshot.
+        themedInflationContextHost.set(null)
+        invalidate()
+    }
 
     /** Re-resolves the active pack whenever any package changes on device. */
     private val packageChangedReceiver = object : BroadcastReceiver() {
@@ -124,6 +156,22 @@ constructor(
         }
         // Restore the persisted selection independent of any ViewModel lifecycle: the
         // drawer and home read installedPackage long before the settings screen exists.
+        // Material You wallpaper palette changes re-resolve themed pack colors
+        // (Arcticons Material You backgrounds). Debounced: wallpaper callbacks can
+        // arrive in bursts and each invalidation re-decodes every icon.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            try {
+                val wallpaperManager = context.getSystemService(WallpaperManager::class.java)
+                if (wallpaperManager != null) {
+                    wallpaperManager.addOnColorsChangedListener(
+                            this::onWallpaperColorsChanged,
+                            android.os.Handler(android.os.Looper.getMainLooper()),
+                    )
+                }
+            } catch (_: Exception) {
+                // Wallpaper service unavailable; themed packs keep their last palette.
+            }
+        }
         preferenceScope.launch {
             preferencesManager.selectedIconPackFlow.collect { selected ->
                 setSelectedPackage(selected)
@@ -161,8 +209,10 @@ constructor(
     fun isIconPackInstalled(): Boolean = installedPackage.value != null
 
     /**
-     * True when the active pack draws monochrome glyphs meant to be tinted by the launcher
-     * (Arcticons line icons). Colored packs (Delta etc.) render untinted.
+     * True when the active pack draws monochrome glyphs meant for launcher tinting:
+     * plain-vector Arcticons variants (normal, black, day-night). Adaptive-background
+     * variants (Arcticons Material You: filled accent background + inset foreground)
+     * render untinted, like colored third-party packs.
      */
     fun isActivePackMonochrome(): Boolean =
             installedPackage.value?.let { ArcticonsPackages.isMonochromeVariant(it) } ?: false
@@ -185,6 +235,7 @@ constructor(
         preferencePrimed.set(packageName)
         invalidate()
     }
+
 
     /**
      * Ensures the appfilter for the current installed pack is loaded. Safe to call when enabling
@@ -441,6 +492,9 @@ constructor(
 
     companion object {
         private const val TAG = "ArcticonsIconPack"
+
+        /** Minimum spacing between wallpaper-palette invalidations. */
+        private const val WALLPAPER_INVALIDATION_DEBOUNCE_MS = 1_000L
 
         /**
          * Placeholder drawable shipped by Arcticons (`com.donnnno.arcticons:drawable/circle`):

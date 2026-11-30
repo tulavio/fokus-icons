@@ -1127,8 +1127,7 @@ class HomeViewModel @Inject constructor(
 
     suspend fun loadArcticonsIcon(app: AppInfo) = arcticonsIconPackRepository.getIcon(app)
 
-    /** True when the active pack wants launcher tinting (Arcticons). */
-    /** True when the active pack wants launcher tinting (Arcticons). */
+    /** True when the active pack wants launcher tinting (plain-vector Arcticons). */
     fun isIconPackMonochrome(activePack: String? = arcticonsIconPackRepository.installedPackage.value) =
             activePack?.let { ArcticonsPackages.isMonochromeVariant(it) } ?: false
 
