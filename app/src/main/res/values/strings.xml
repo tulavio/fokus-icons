@@ -74,6 +74,7 @@
 
     <!-- App & category sheets -->
     <string name="app_name_placeholder">App name</string>
+    <string name="action_app_options">App options</string>
     <string name="action_add_to_home">Add to home screen</string>
     <string name="action_remove_from_home">Remove from home screen</string>
     <string name="action_set_category">Set category</string>
@@ -553,8 +554,6 @@
     <string name="settings_paypal_subtitle">Tip via PayPal — caffeine funds welcome</string>
 
     <!-- Settings - App drawer -->
-    <string name="settings_drawer_scroll_to_top_auto_keyboard">Keyboard on scroll to top</string>
-    <string name="settings_drawer_scroll_to_top_auto_keyboard_subtitle">Automatically open keyboard and search when scrolling to the top of the app list</string>
     <string name="action_add_shortcut_to_drawer">Add %1$s to app drawer</string>
     <string name="settings_section_drawer_shortcuts">App drawer shortcuts</string>
     <string name="settings_no_drawer_shortcuts">No added shortcuts. Use the + button beside an app action in the drawer long-press menu.</string>
