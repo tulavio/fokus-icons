@@ -112,6 +112,7 @@ import com.lu4p.fokuslauncher.ui.components.SheetActionRow
 import com.lu4p.fokuslauncher.ui.components.SheetInlineRenameTitleRow
 import com.lu4p.fokuslauncher.ui.settings.CategoryIconPickerScreen
 import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
+import com.lu4p.fokuslauncher.ui.util.appOptionsAccessibilityAction
 import com.lu4p.fokuslauncher.ui.util.categoryChipDisplayLabel
 import com.lu4p.fokuslauncher.ui.util.clickableWithSystemSound
 import com.lu4p.fokuslauncher.ui.util.combinedClickableWithSystemSound
@@ -264,13 +265,9 @@ private fun LazyItemScope.ReorderableDrawerAppListItem(
                         drawerOpenCountKey(app.packageName, app.userHandle) in appsWithNotifications
         AppListItem(
                 app = app,
-                onClick = {
-                    if (allowCustomDragReorder) return@AppListItem
-                    onLaunchWhenNotReordering()
-                },
-                onLongClick = {
-                    if (!allowCustomDragReorder) onLongPressWhenNotReordering()
-                },
+                onClick = onLaunchWhenNotReordering,
+                onLongClick = onLongPressWhenNotReordering,
+                enabled = !allowCustomDragReorder,
                 modifier = Modifier.weight(1f),
                 hasNotification = hasNotification,
                 notificationIndicatorStyle = notificationIndicatorStyle,
@@ -969,9 +966,9 @@ fun AppDrawerContent(
         }
     }
 
-    // Chip layout: auto-focus at top. Keyboard dismiss-on-scroll is handled in nestedScroll.
+    // Chip layout: auto-focus on entry. Keyboard dismiss-on-scroll is handled in nestedScroll.
     // Sidebar: hide empty search only on scroll-away (not when reopening while already scrolled).
-    LaunchedEffect(isAtTop, useSidebarCategoryDrawer, uiState.drawerScrollToTopAutoKeyboard) {
+    LaunchedEffect(isAtTop, useSidebarCategoryDrawer) {
         if (isAtTop) {
             userDraggedList = false
         }
@@ -987,9 +984,7 @@ fun AppDrawerContent(
             wasAtTop = isAtTop
             return@LaunchedEffect
         }
-        val topAutoLaunch =
-                isAtTop && (!hasScrolledDown || uiState.drawerScrollToTopAutoKeyboard)
-        if (topAutoLaunch) {
+        if (isAtTop && !hasScrolledDown) {
             showDrawerSearchKeyboard(focusRequester, keyboardController, view)
         } else if (!isAtTop) {
             hasScrolledDown = true
@@ -1010,8 +1005,6 @@ fun AppDrawerContent(
     var overscrollY by remember { mutableFloatStateOf(0f) }
     val latestUseSidebar = rememberUpdatedState(useSidebarCategoryDrawer)
     val latestShowSearch = rememberUpdatedState(showSearch)
-    val latestScrollToTopAutoKeyboard =
-            rememberUpdatedState(uiState.drawerScrollToTopAutoKeyboard)
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -1027,12 +1020,6 @@ fun AppDrawerContent(
                     }
                 }
                 if (source == NestedScrollSource.UserInput && available.y > 0 && !listState.canScrollBackward) {
-                    // Immediate response for pull-down gesture at the boundary
-                    if (latestScrollToTopAutoKeyboard.value && !latestUseSidebar.value) {
-                        // LaunchedEffect(isAtTop) handles focus when scrolling to top; re-request
-                        // if already at top and pulling down at the list boundary.
-                        showDrawerSearchKeyboard(focusRequester, keyboardController, view)
-                    }
                     overscrollY += available.y
                     if (overscrollY > 300f) {
                         overscrollY = 0f
@@ -1359,6 +1346,7 @@ fun AppListItem(
         onClick: () -> Unit,
         onLongClick: () -> Unit,
         modifier: Modifier = Modifier,
+        enabled: Boolean = true,
         hasNotification: Boolean = false,
         notificationIndicatorStyle: NotificationIndicatorStyle = NotificationIndicatorStyle.DOT,
         notificationIndicatorColor: Int = NotificationIndicatorColorPreset.DEFAULT.argb,
@@ -1377,14 +1365,17 @@ fun AppListItem(
             }
     val showDot =
             hasNotification && notificationIndicatorStyle == NotificationIndicatorStyle.DOT
+    val interactions = if (enabled) {
+        Modifier.combinedClickableWithSystemSound(onClick = onClick, onLongClick = onLongClick)
+                .appOptionsAccessibilityAction(onLongClick)
+    } else {
+        Modifier
+    }
     Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                     modifier.fillMaxWidth()
-                            .combinedClickableWithSystemSound(
-                                    onClick = onClick,
-                                    onLongClick = onLongClick
-                            )
+                            .then(interactions)
                             .padding(horizontal = 24.dp, vertical = 12.dp)
                             .testTag("app_item_${app.packageName}"),
     ) {
