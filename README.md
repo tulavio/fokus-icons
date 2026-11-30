@@ -21,7 +21,7 @@ Or grab the APK directly from the
 [Releases](https://github.com/tulavio/fokus-icons/releases) page.
 
 To install side by side with the original Fokus Launcher: supported. This
-fork uses its own application ID (`io.github.tulavio.fokusicons`),
+fork uses its own application ID (`io.github.badhrihari.fokusicons`),
 so both can be installed at once.
 
 ## What is different from upstream?

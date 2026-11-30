@@ -110,7 +110,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.tulavio.fokusicons"
+        applicationId = "io.github.badhrihari.fokusicons"
         minSdk = 26
         targetSdk = 36
         versionCode = 55

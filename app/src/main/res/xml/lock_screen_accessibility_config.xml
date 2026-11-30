@@ -8,5 +8,5 @@
     android:description="@string/accessibility_lock_service_description"
     android:isAccessibilityTool="false"
     android:notificationTimeout="100"
-    android:packageNames="io.github.tulavio.fokusicons"
+    android:packageNames="io.github.badhrihari.fokusicons"
     tools:ignore="UnusedAttribute" />
