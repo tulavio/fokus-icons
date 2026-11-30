@@ -12,16 +12,16 @@ endorsed by, or supported by the upstream project or its maintainer.
 Releases ship a signed APK built by GitHub Actions. The recommended way to
 install and stay up to date is [Obtainium](https://github.com/ImranR98/Obtainium):
 
-<a href="obtainium://addApp/?url=https://github.com/tulavio/FokusLauncher-any-icons">
+<a href="obtainium://addApp/?url=https://github.com/tulavio/fokus-icons">
   <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
        alt="Add to Obtainium" height="80">
 </a>
 
 Or grab the APK directly from the
-[Releases](https://github.com/tulavio/FokusLauncher-any-icons/releases) page.
+[Releases](https://github.com/tulavio/fokus-icons/releases) page.
 
 To install side by side with the original Fokus Launcher: supported. This
-fork uses its own application ID (`io.github.tulavio.fokuslauncheranyicons`),
+fork uses its own application ID (`io.github.tulavio.fokusicons`),
 so both can be installed at once.
 
 ## What is different from upstream?
