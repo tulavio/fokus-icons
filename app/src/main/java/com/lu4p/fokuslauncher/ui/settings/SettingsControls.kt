@@ -148,7 +148,7 @@ internal val communityLinks =
                         Icons.Filled.Star,
                         R.string.settings_github_title,
                         R.string.settings_github_subtitle,
-                        "https://github.com/luantak/FokusLauncher",
+                        "https://github.com/tulavio/FokusLauncher-any-icons",
                 ),
                 CommunityLink(
                         Icons.Outlined.Translate,

@@ -10,7 +10,7 @@
     <string name="configuration_export_success">Configuration exported</string>
     <string name="configuration_import_success">Configuration restored</string>
     <string name="configuration_backup_failed">Could not save or restore the configuration. Choose a valid Fokus backup and check file access.</string>
-    <string name="app_name" translatable="false">Fokus</string>
+    <string name="app_name" translatable="false">Fokus Icons</string>
 
     <!-- Special drawer categories: English keys live in ReservedCategoryNames.kt; translate these for UI. -->
     <string name="drawer_filter_all_apps">All apps</string>
@@ -463,8 +463,8 @@
     <string name="settings_arcticons_drawer_icons">Enable app icons</string>
     <string name="settings_icon_pack_picker">Icon pack</string>
     <string name="settings_icon_pack_disclaimer_title">Use a third-party icon pack?</string>
-    <string name="settings_icon_pack_disclaimer_body">Icon packs are made by their own developers. FokusLauncher is not responsible for how third-party icon packs look or which apps they cover, and does not provide additional support for them.</string>
-    <string name="settings_icon_pack_disclaimer_checkbox">I understand that FokusLauncher is not responsible for third-party icon packs</string>
+    <string name="settings_icon_pack_disclaimer_body">Icon packs are made by their own developers. Fokus Icons is not responsible for how third-party icon packs look or which apps they cover, and does not provide additional support for them.</string>
+    <string name="settings_icon_pack_disclaimer_checkbox">I understand that Fokus Icons is not responsible for third-party icon packs</string>
     <string name="settings_icon_pack_disclaimer_accept">Continue</string>
     <string name="settings_home_app_icons">Home app icons</string>
     <string name="settings_home_app_icons_text">Text only</string>

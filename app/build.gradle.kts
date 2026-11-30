@@ -110,7 +110,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.luantak.fokuslauncher"
+        applicationId = "io.github.tulavio.fokuslauncheranyicons"
         minSdk = 26
         targetSdk = 36
         versionCode = 55
