@@ -417,7 +417,7 @@ constructor(
     /** Active pack identity; rows re-load icons when this changes. */
     val activeIconPack: StateFlow<String?> = arcticonsIconPackRepository.installedPackage
 
-    /** True when the active pack wants launcher tinting (Arcticons). */
+    /** True when the active pack wants launcher tinting (plain-vector Arcticons). */
     fun isIconPackMonochrome(activePack: String? = arcticonsIconPackRepository.installedPackage.value) =
             activePack?.let { ArcticonsPackages.isMonochromeVariant(it) } ?: false
 

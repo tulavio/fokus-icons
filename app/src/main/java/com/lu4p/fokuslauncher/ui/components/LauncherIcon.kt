@@ -97,6 +97,12 @@ fun LauncherIcon(
 
             var finalDrawable: Drawable = drawable
             var isAdaptive = false
+            // True when the drawn bitmap must be clipped to a circle (adaptive
+            // composites carrying their own painted background).
+            var maskCircularBackground = false
+            // With forceTint, assume a plain vector glyph that needs launcher tinting.
+            // Shape detection below refines this: a drawable carrying its own background
+            // or a real monochrome layer must not inherit the assumption.
             var monochrome = forceTint
 
             if (drawable is android.graphics.drawable.AdaptiveIconDrawable) {
@@ -107,8 +113,19 @@ fun LauncherIcon(
                         monochrome = true
                     }
                 }
-                if (!monochrome) {
+                if (!monochrome && drawable.background == null) {
+                    // Glyph-only adaptive icon (no painted background): draw just the
+                    // foreground so the launcher chrome shows through around it.
+                    // Packs with a painted background (Arcticons Material You) keep the
+                    // full composite: the accent background color is part of the icon
+                    // design and renders untinted via the forceTint=false path.
                     finalDrawable = drawable.foreground
+                }
+                if (finalDrawable === drawable && drawable.background != null) {
+                    // Full adaptive composite with a painted background: clip to a
+                    // circle like the system launcher shape so the icon reads as a
+                    // round app icon instead of a raw square raster.
+                    maskCircularBackground = true
                 }
             } else if (drawable is android.graphics.drawable.VectorDrawable ||
                 drawable.javaClass.name.contains("VectorDrawable")
@@ -137,6 +154,16 @@ fun LauncherIcon(
                         sizePx - offset
                     )
                     finalDrawable.draw(canvas)
+                    if (maskCircularBackground) {
+                        // Circle-masking clipped composites: punch out the corners
+                        // so the launcher shows its own chrome behind the icon shape.
+                        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                        paint.xfermode = android.graphics.PorterDuffXfermode(
+                                android.graphics.PorterDuff.Mode.DST_IN
+                        )
+                        val radius = sizePx / 2f
+                        canvas.drawCircle(radius, radius, radius, paint)
+                    }
                     bmp
                 } else {
                     finalDrawable.toBitmap(width = sizePx, height = sizePx)

@@ -76,4 +76,16 @@ class ArcticonsAppfilterParserTest {
         assertTrue(!ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.YOU_PLAY))
         assertTrue(!ArcticonsPackages.isMonochromeVariant("com.example.random.icons"))
     }
+
+    @Test
+    fun monochromeVariants_excludeAdaptiveBackgroundVariants() {
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.NORMAL))
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.BLACK))
+        assertTrue(ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.DAY_NIGHT))
+        // Material You variants ship adaptive icons with a painted accent background:
+        // they must render untinted, never flattened by the launcher tint.
+        assertTrue(!ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.YOU))
+        assertTrue(!ArcticonsPackages.isMonochromeVariant(ArcticonsPackages.YOU_PLAY))
+        assertTrue(!ArcticonsPackages.isMonochromeVariant("com.example.random.icons"))
+    }
 }
