@@ -8,15 +8,15 @@ machine — builds "official" release APKs outside CI.
 
 ## Pinned certificate
 
-The first signed release is not published yet, so the certificate
-SHA-256 fingerprint will be recorded here immediately after the first
-`v*` tag build succeeds:
+All release APKs are signed with this pinned certificate:
 
 | Field | Value |
 |-------|-------|
-| Version | *(filled after first release)* |
-| Signer | *(filled after first release)* |
-| Certificate SHA-256 | *(filled after first release)* |
+| Version | 1.10.0 (first signed release) |
+| Signer | CN=Fokus Icons, O=tulavio |
+| Alias | `fokusicons` |
+| Validity | 2026-11-30 through 2056-11-22 (30 years) |
+| Certificate SHA-256 | `D4:03:65:48:D3:D2:1B:73:2F:DB:7D:8B:61:5C:5C:7E:96:69:28:3C:1E:8C:4B:B3:A1:45:B3:E2:4A:1D:5A:14` |
 
 ## How to verify a release APK
 
