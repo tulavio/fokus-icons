@@ -156,12 +156,12 @@ data class SettingsUiState(
         /** Text shadow + icon halo; independent of [launcherVisualStyle]. */
         val launcherGlowEnabled: Boolean = false,
         /**
-         * Opt-in Arcticons drawer icons. Off by default to keep the text-first drawer. Requires a
-         * whitelisted Arcticons package to be installed.
+         * Opt-in pack icons in the drawer. Off by default to keep the text-first drawer.
+         * Requires any installed icon pack (see [installedIconPacks]).
          */
         val useArcticonsDrawerIcons: Boolean = false,
         val homeAppIconMode: HomeAppIconMode = HomeAppIconMode.TEXT,
-        /** True when an icon pack (any discovered ADW/Nova pack or Arcticons) is installed. */
+        /** True when any icon pack is installed (discovered via the ADW/Apex/GO actions). */
         val arcticonsInstalled: Boolean = false,
         /** Package name of the pack currently in effect (resolved; may be auto-selected). */
         val activeIconPack: String? = null,
@@ -1233,8 +1233,8 @@ constructor(
     }
 
     /**
-     * Enables Arcticons drawer icons only when a whitelisted Arcticons package is installed.
-     * Returns false when the caller should prompt the user to install Arcticons.
+     * Enables pack icons in the drawer only when any icon pack is installed.
+     * Returns false when no pack is installed, so the caller can explain why.
      */
     fun setUseArcticonsDrawerIcons(enabled: Boolean): Boolean {
         if (enabled) {
@@ -1262,7 +1262,7 @@ constructor(
         refreshInstalledIconPacks()
     }
 
-    /** Re-lists installed icon packs (Arcticons variants + any ADW/Nova discovery pack). */
+    /** Re-lists installed icon packs (any pack advertising a discovery action). */
     private fun refreshInstalledIconPacks() {
         viewModelScope.launch {
             val packs =
