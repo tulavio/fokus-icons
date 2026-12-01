@@ -16,7 +16,7 @@ All release APKs are signed with this pinned certificate:
 | Signer | CN=Fokus Icons, O=tulavio |
 | Alias | `fokusicons` |
 | Validity | 2026-11-30 through 2056-11-22 (30 years) |
-| Certificate SHA-256 | `D4:03:65:48:D3:D2:1B:73:2F:DB:7D:8B:61:5C:5C:7E:96:69:28:3C:1E:8C:4B:B3:A1:45:B3:E2:4A:1D:5A:14` |
+| Certificate SHA-256 | `2E:9E:94:8F:57:18:DD:74:C7:CF:B5:01:A9:04:2A:7E:4F:4D:CA:E2:5E:D4:17:4F:1C:7C:E8:6C:21:F6:E2:60` |
 
 ## How to verify a release APK
 
