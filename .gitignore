@@ -22,4 +22,6 @@ signing/play-upload-key-encrypted.zip
 .kotlin
 /app/release
 AGENTS.md
-/report
+
+# Release signing key backup - NEVER commit
+signing-backup/
