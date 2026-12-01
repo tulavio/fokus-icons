@@ -1,6 +1,23 @@
+<div align="center">
+
+<img src="assets/icon.png" alt="Fokus Icons app icon" width="128">
+
 # Fokus Icons
 
+A minimal, text-first Android launcher — with **any icon pack you want**.
+
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+![Platform](https://img.shields.io/badge/platform-Android-green)
+![Min SDK](https://img.shields.io/badge/minSdk-26-informational)
+
+<a href="obtainium://addApp/?url=https://github.com/tulavio/fokus-icons">
+  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
+       alt="Add to Obtainium" height="64">
+</a>
+
+</div>
+
+---
 
 Fokus Icons is a fork of [Fokus Launcher](https://github.com/luantak/FokusLauncher)
 by [@luantak](https://github.com/luantak). It tracks upstream and adds one
@@ -11,18 +28,31 @@ endorsed by, or supported by the upstream project or its maintainer.
 
 Releases ship a signed APK built by GitHub Actions. The recommended way to
 install and stay up to date is [Obtainium](https://github.com/ImranR98/Obtainium):
+click the badge above on your device and Obtainium opens with this repo
+pre-filled. From then on it checks GitHub releases and offers updates
+automatically.
 
-<a href="obtainium://addApp/?url=https://github.com/tulavio/fokus-icons">
-  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
-       alt="Add to Obtainium" height="80">
-</a>
+Alternatively, grab the APK directly from the
+[Releases](https://github.com/tulavio/fokus-icons/releases) page and
+install it manually (enable "install unknown apps" for your browser or
+file manager).
 
-Or grab the APK directly from the
-[Releases](https://github.com/tulavio/fokus-icons/releases) page.
+Side by side with the original Fokus Launcher: supported. This fork uses
+its own application ID (`io.github.tulavio.fokusicons`), so both can
+be installed at once.
 
-To install side by side with the original Fokus Launcher: supported. This
-fork uses its own application ID (`io.github.tulavio.fokusicons`),
-so both can be installed at once.
+### Verify the signature
+
+Release APKs are signed with a keystore held only in this repository's
+GitHub Actions secrets; the private key never leaves CI. To confirm an
+APK is genuinely from this project:
+
+```
+apksigner verify --print-certs FokusIcons-<version>.apk
+```
+
+and compare the certificate SHA-256 digest with the one pinned in
+[SIGNING.md](SIGNING.md). If they differ, do not install the APK.
 
 ## What is different from upstream?
 
@@ -41,6 +71,7 @@ pipeline:
   to any store or recommends a specific pack.
 - Colored packs render in their own colors. Plain monochrome-vector
   packs keep launcher tinting.
+- Material You packs re-tint when your wallpaper palette changes.
 - Installing or uninstalling a pack re-resolves the active pack
   automatically.
 
@@ -70,7 +101,8 @@ declined it, so this fork maintains it independently.
 ## Build
 
 Same as upstream: JDK 21, Android SDK 36, `./gradlew assembleDebug`. See
-the upstream README for details.
+the upstream README for details. Release builds are reproducible from
+the workflow in `.github/workflows/android-build-and-release.yml`.
 
 ## License
 
