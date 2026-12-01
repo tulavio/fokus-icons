@@ -113,8 +113,8 @@ android {
         applicationId = "io.github.badhrihari.fokusicons"
         minSdk = 26
         targetSdk = 36
-        versionCode = 55
-        versionName = "1.9.9"
+        versionCode = 60
+        versionName = "1.10.0"
 
         testInstrumentationRunner = "com.lu4p.fokuslauncher.HiltTestRunner"
     }
