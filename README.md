@@ -5,7 +5,7 @@
 # Fokus Icons
 
 Fork of [Fokus Launcher](https://github.com/luantak/FokusLauncher)
-with **third-party icon pack support**. Not affiliated with the upstream project.
+with **custom icon pack support**. Not affiliated with the upstream project.
 
 <a href="obtainium://addApp/?url=https://github.com/tulavio/fokus-icons">
   <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
