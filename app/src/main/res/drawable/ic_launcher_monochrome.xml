@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon silhouette: target donut + dot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M28.94,54.00 a25.06,25.06 0 1,0 50.12,0 a25.06,25.06 0 1,0 -50.12,0 Z M39.57,54.00 a14.43,14.43 0 1,0 28.86,0 a14.43,14.43 0 1,0 -28.86,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M47.55,54.00 a6.45,6.45 0 1,0 12.91,0 a6.45,6.45 0 1,0 -12.91,0 Z" />
+</vector>
