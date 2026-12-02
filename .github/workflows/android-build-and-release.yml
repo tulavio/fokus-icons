@@ -123,6 +123,16 @@ jobs:
           fi
           echo "SIGNED_APK=${SIGNED_APK}" >> "${GITHUB_ENV}"
 
+      - name: Brand release asset name
+        run: |
+          VERSION_NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)"
+          if [ -z "${VERSION_NAME}" ]; then
+            echo "Could not read versionName from app/build.gradle.kts."
+            exit 1
+          fi
+          cp "${SIGNED_APK}" "${{ runner.temp }}/FokusIcons-${VERSION_NAME}.apk"
+          echo "SIGNED_APK=${{ runner.temp }}/FokusIcons-${VERSION_NAME}.apk" >> "${GITHUB_ENV}"
+
       - name: Attach APK to GitHub release
         uses: softprops/action-gh-release@v2
         with:
