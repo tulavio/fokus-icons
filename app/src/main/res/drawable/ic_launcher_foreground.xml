@@ -1,30 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Target motif, scaled to 90% for the adaptive safe zone; white on dark
+     background for contrast. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Black ring: outer circle with inner cutout -->
-    <path
-        android:fillColor="#000000"
-        android:fillType="evenOdd"
-        android:pathData="M54,26
-            A28,28 0 0,1 82,54
-            A28,28 0 0,1 54,82
-            A28,28 0 0,1 26,54
-            A28,28 0 0,1 54,26
-            M54,38
-            A16,16 0 0,0 38,54
-            A16,16 0 0,0 54,70
-            A16,16 0 0,0 70,54
-            A16,16 0 0,0 54,38" />
-    <!-- Black center dot - focus point -->
-    <path
-        android:fillColor="#000000"
-        android:pathData="M54,47
-            A7,7 0 0,1 61,54
-            A7,7 0 0,1 54,61
-            A7,7 0 0,1 47,54
-            A7,7 0 0,1 54,47"
-        android:fillType="nonZero" />
+    <path android:fillColor="#FFFFFF" android:pathData="M28.94,54.00 a25.06,25.06 0 1,0 50.12,0 a25.06,25.06 0 1,0 -50.12,0 Z" />
+    <path android:fillColor="#1C1C1E" android:pathData="M39.57,54.00 a14.43,14.43 0 1,0 28.86,0 a14.43,14.43 0 1,0 -28.86,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M47.55,54.00 a6.45,6.45 0 1,0 12.91,0 a6.45,6.45 0 1,0 -12.91,0 Z" />
 </vector>
