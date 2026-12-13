@@ -463,6 +463,14 @@
     <string name="settings_glow_subtitle">Soft halo on text and icons</string>
     <string name="settings_arcticons_drawer_icons">Enable app icons</string>
     <string name="settings_icon_pack_picker">Icon pack</string>
+    <string name="settings_icon_pack_default">Default (app icons)</string>
+    <string name="settings_icon_pack_default_subtitle_on">Using each app icon without a pack</string>
+    <string name="settings_icon_pack_default_subtitle_off">Show each app icon without a pack</string>
+    <string name="settings_icon_shape">Icon shape</string>
+    <string name="settings_icon_shape_subtitle">Leave icons as the pack draws them, or clip them to a uniform shape</string>
+    <string name="settings_icon_shape_as_shipped">As shipped</string>
+    <string name="settings_icon_shape_circle">Circle</string>
+    <string name="settings_icon_shape_squircle">Squircle</string>
     <string name="settings_home_app_icons">Home app icons</string>
     <string name="settings_home_app_icons_text">Text only</string>
     <string name="settings_home_app_icons_with_label">%1$s and labels</string>

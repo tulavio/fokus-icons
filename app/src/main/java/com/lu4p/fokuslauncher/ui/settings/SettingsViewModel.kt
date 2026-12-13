@@ -21,6 +21,7 @@ import com.lu4p.fokuslauncher.data.model.HomeDateFormatStyle
 import com.lu4p.fokuslauncher.data.model.HomeExtraWidgetAddType
 import com.lu4p.fokuslauncher.data.model.HomeExtraWidgetEntry
 import com.lu4p.fokuslauncher.data.model.HomeAlignment
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.data.model.NotificationIndicatorColorPreset
 import com.lu4p.fokuslauncher.data.model.NotificationIndicatorStyle
 import com.lu4p.fokuslauncher.data.model.TemperatureUnit
@@ -169,6 +170,10 @@ data class SettingsUiState(
         val installedIconPacks: List<IconPackInfo> = emptyList(),
         /** Package name of the user-selected icon pack. Null = automatic selection. */
         val selectedIconPack: String? = null,
+        /** True when the user explicitly chose default (system) app icons. */
+        val useDefaultAppIcons: Boolean = false,
+        /** Shape applied to rendered icons; default keeps each icon's own shape. */
+        val iconShape: IconShape = IconShape.DEFAULT,
         /** True when the home wallpaper is not solid black (image or busy wallpaper). */
         val homeUsesPhotoWallpaper: Boolean = false,
         /** Uniform outline stroke in dp on image wallpaper; 0 = launcher defaults per widget. */
@@ -489,27 +494,41 @@ constructor(
                                     fontVisualFlow,
                                     preferencesManager.photoWallpaperOutlineWidthDpFlow,
                                     preferencesManager.photoWallpaperDrawerOverlayIntensityFlow,
-                            ) { fontVisual, outlineWidthDp, drawerOverlayIntensity ->
-                                Triple(fontVisual, outlineWidthDp, drawerOverlayIntensity)
+                                    preferencesManager.iconShapeFlow,
+                            ) { fontVisual, outlineWidthDp, drawerOverlayIntensity, iconShape ->
+                                LookFontPrefs(fontVisual, outlineWidthDp, drawerOverlayIntensity, iconShape)
                             },
                             preferencesManager.appLocaleTagFlow,
                             preferencesManager.homeAlignmentFlow,
                             combine(
+                                combine(
                                     preferencesManager.allowLandscapeRotationFlow,
                                     preferencesManager.useArcticonsDrawerIconsFlow,
+                                    preferencesManager.useDefaultAppIconsFlow,
+                                ) { allowLandscape, useArcticons, useDefaultIcons ->
+                                    Triple(allowLandscape, useArcticons, useDefaultIcons)
+                                },
+                                combine(
                                     preferencesManager.homeAppIconModeFlow,
                                     preferencesManager.selectedIconPackFlow,
                                     arcticonsIconPackRepository.installedPackage,
-                            ) { allowLandscape, useArcticons, homeIconMode, selectedIconPack, activePack ->
-                                Triple(allowLandscape, useArcticons, HomeAppIconMode.fromStored(homeIconMode)) to
-                                        Pair(selectedIconPack, activePack)
+                                ) { homeIconMode, selectedIconPack, activePack ->
+                                    Triple(homeIconMode, selectedIconPack, activePack)
+                                },
+                            ) { landscapeArcticonsDefault, iconModeSelectedActive ->
+                                LookIconPrefs(
+                                        allowLandscape = landscapeArcticonsDefault.first,
+                                        useArcticonsDrawerIcons = landscapeArcticonsDefault.second,
+                                        useDefaultAppIcons = landscapeArcticonsDefault.third,
+                                        homeAppIconMode = HomeAppIconMode.fromStored(iconModeSelectedActive.first),
+                                        selectedIconPack = iconModeSelectedActive.second,
+                                        activeIconPack = iconModeSelectedActive.third,
+                                )
                             },
                     ) { fontOutlineDrawer, localeTag, homeAlignment, landscapeAndIcons ->
                         val (fontVisual, outlineWidthDp, drawerOverlayIntensity) = fontOutlineDrawer
-                        val (allowLandscape, useArcticons, homeIconMode) = landscapeAndIcons.first
-                        val selectedIconPack = landscapeAndIcons.second.first
-                        val activeIconPack = landscapeAndIcons.second.second
-                        val arcticonsInstalled = activeIconPack != null
+                        val icons = landscapeAndIcons
+                        val arcticonsInstalled = icons.activeIconPack != null
                         LookPrefs(
                                 launcherFontFamilyName = fontVisual.family,
                                 hasCustomFontFile = customFontStore.hasStoredFont(),
@@ -517,17 +536,19 @@ constructor(
                                 launcherFontScale = fontVisual.scale,
                                 launcherVisualStyle = fontVisual.visualStyle,
                                 launcherGlowEnabled = fontVisual.glowEnabled,
-                                useArcticonsDrawerIcons = useArcticons,
-                                homeAppIconMode = homeIconMode,
+                                useArcticonsDrawerIcons = icons.useArcticonsDrawerIcons,
+                                homeAppIconMode = icons.homeAppIconMode,
+                                useDefaultAppIcons = icons.useDefaultAppIcons,
                                 arcticonsInstalled = arcticonsInstalled,
-                                selectedIconPack = selectedIconPack,
-                                activeIconPack = activeIconPack,
+                                selectedIconPack = icons.selectedIconPack,
+                                activeIconPack = icons.activeIconPack,
                                 homeUsesPhotoWallpaper = fontVisual.usesPhotoWallpaper,
                                 photoWallpaperOutlineWidthDp = outlineWidthDp,
                                 photoWallpaperDrawerOverlayIntensity = drawerOverlayIntensity,
                                 appLocaleTag = localeTag,
                                 homeAlignment = homeAlignment,
-                                allowLandscapeRotation = allowLandscape,
+                                allowLandscapeRotation = icons.allowLandscape,
+                                iconShape = fontOutlineDrawer.shape,
                         )
                     }
             val lockRailPrefsFlow =
@@ -678,6 +699,8 @@ constructor(
                         launcherGlowEnabled = look.launcherGlowEnabled,
                         useArcticonsDrawerIcons = look.useArcticonsDrawerIcons,
                         homeAppIconMode = look.homeAppIconMode,
+                        useDefaultAppIcons = look.useDefaultAppIcons,
+                        iconShape = look.iconShape,
                         arcticonsInstalled = look.arcticonsInstalled,
                         installedIconPacks = _installedIconPacks.value,
                         selectedIconPack = look.selectedIconPack.ifBlank { null },
@@ -791,6 +814,22 @@ constructor(
             val customFontDisplayName: String,
     )
 
+    private data class LookFontPrefs(
+            val fontVisual: FontVisualPrefs,
+            val outlineWidthDp: Float,
+            val drawerOverlayIntensity: Float,
+            val shape: IconShape,
+    )
+
+    private data class LookIconPrefs(
+            val allowLandscape: Boolean,
+            val useArcticonsDrawerIcons: Boolean,
+            val useDefaultAppIcons: Boolean,
+            val homeAppIconMode: HomeAppIconMode,
+            val selectedIconPack: String,
+            val activeIconPack: String?,
+    )
+
     private data class LookPrefs(
             val launcherFontFamilyName: String,
             val hasCustomFontFile: Boolean,
@@ -800,6 +839,8 @@ constructor(
             val launcherGlowEnabled: Boolean,
             val useArcticonsDrawerIcons: Boolean,
             val homeAppIconMode: HomeAppIconMode,
+            val useDefaultAppIcons: Boolean = false,
+            val iconShape: IconShape = IconShape.DEFAULT,
             val arcticonsInstalled: Boolean,
             val selectedIconPack: String,
             val activeIconPack: String?,
@@ -1281,6 +1322,17 @@ constructor(
      * Applies a user icon pack selection. Blank selects automatic mode
      * (first discovered pack alphabetically).
      */
+    fun setUseDefaultAppIcons(useDefault: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setUseDefaultAppIcons(useDefault)
+            arcticonsIconPackRepository.invalidate()
+            refreshInstalledIconPacks()
+        }
+    }
+
+    fun setIconShape(shape: IconShape) =
+            launchPreferences { setIconShape(shape) }
+
     fun setSelectedIconPack(packageName: String) {
         viewModelScope.launch {
             preferencesManager.setSelectedIconPack(packageName)

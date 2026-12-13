@@ -73,6 +73,7 @@ import com.lu4p.fokuslauncher.data.model.AppInfo
 import com.lu4p.fokuslauncher.data.model.AppShortcutAction
 import com.lu4p.fokuslauncher.data.model.DrawerAppSortMode
 import com.lu4p.fokuslauncher.data.model.HomeAlignment
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.data.model.HomeDateFormatStyle
 import com.lu4p.fokuslauncher.data.model.LauncherFontPreferences
 import com.lu4p.fokuslauncher.data.model.LauncherFontScale
@@ -928,6 +929,41 @@ internal fun LongLockThresholdRow(
             },
             onItemSelected = onMinutesSelected,
     )
+}
+
+/**
+ * Three-button selector for the icon shape: as shipped, circle, or squircle.
+ * Mirrors [HomeAlignmentRow] so the section matches the rest of the settings aesthetic.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun IconShapeRow(
+        currentShape: IconShape,
+        onShapeChanged: (IconShape) -> Unit,
+) {
+    SettingsLabeledSegmentedSection(
+            title = stringResource(R.string.settings_icon_shape),
+            subtitle = stringResource(R.string.settings_icon_shape_subtitle),
+    ) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            IconShape.entries.forEachIndexed { index, shape ->
+                SegmentedButton(
+                        selected = currentShape == shape,
+                        onClick =
+                                rememberClickWithSystemSound {
+                                    onShapeChanged(shape)
+                                },
+                        shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = IconShape.entries.size
+                        ),
+                        icon = {},
+                ) {
+                    Text(stringResource(shape.labelRes))
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -26,6 +26,7 @@ import com.lu4p.fokuslauncher.data.model.LauncherVisualStyle
 import com.lu4p.fokuslauncher.data.repository.AppRepository
 import com.lu4p.fokuslauncher.ui.navigation.FokusNavGraph
 import com.lu4p.fokuslauncher.ui.navigation.LauncherHomeCoordinatorViewModel
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.ui.theme.FokusLauncherTheme
 import com.lu4p.fokuslauncher.ui.util.ProvideAppLocale
 import com.lu4p.fokuslauncher.ui.theme.composeFontFamilyFromStoredName
@@ -109,6 +110,9 @@ class MainActivity : AppCompatActivity() {
             val appLocaleTag by produceState("") {
                 preferencesManager.appLocaleTagFlow.collect { value = it }
             }
+            val launcherIconShape by produceState(IconShape.DEFAULT) {
+                preferencesManager.iconShapeFlow.collect { value = it }
+            }
             ProvideAppLocale(localeTag = appLocaleTag) {
                 val wallpaperIsPhoto = launcherAppearance.usesPhotoWallpaper
                 FokusLauncherTheme(
@@ -121,6 +125,7 @@ class MainActivity : AppCompatActivity() {
                                 if (wallpaperIsPhoto) LauncherVisualStyle.CLASSIC
                                 else launcherAppearance.visualStyle,
                         glowEnabled = launcherAppearance.glowEnabled && !wallpaperIsPhoto,
+                        iconShape = launcherIconShape,
                 ) {
                     FokusNavGraph()
                 }

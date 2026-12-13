@@ -34,6 +34,7 @@ import com.lu4p.fokuslauncher.data.model.decodeWidgetTapTarget
 import com.lu4p.fokuslauncher.data.model.encodeWidgetTapTarget
 import com.lu4p.fokuslauncher.data.model.WidgetTapTarget
 import com.lu4p.fokuslauncher.data.model.HomeAlignment
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.data.model.NotificationIndicatorColorPreset
 import com.lu4p.fokuslauncher.data.model.NotificationIndicatorStyle
 import com.lu4p.fokuslauncher.data.model.TemperatureUnit
@@ -238,6 +239,13 @@ private constructor(
          * selection: first installed Arcticons variant, else first discovered ADW/Nova pack.
          */
         private val SELECTED_ICON_PACK_KEY = stringPreferencesKey("selected_icon_pack")
+        /**
+         * Explicit "use the apps' own default icons" choice. Distinct flag so it survives
+         * automatic pack selection (blank selected pack = automatic, flag = user chose default).
+         */
+        private val USE_DEFAULT_APP_ICONS_KEY =
+                booleanPreferencesKey("use_default_app_icons")
+        private val ICON_SHAPE_KEY = stringPreferencesKey("icon_shape")
         private val HOME_APP_ICON_MODE_KEY = stringPreferencesKey("home_app_icon_mode")
         /**
          * True after the user keeps or sets an image wallpaper; false after setting black wallpaper
@@ -1176,6 +1184,31 @@ private constructor(
      * (first installed Arcticons variant, else first discovered ADW/Nova pack).
      */
     val selectedIconPackFlow: Flow<String> = prefFlow(SELECTED_ICON_PACK_KEY, "")
+
+    /** True when the user explicitly chose default (system) app icons over any pack. */
+    val useDefaultAppIconsFlow: Flow<Boolean> = prefFlow(USE_DEFAULT_APP_ICONS_KEY, false)
+
+    suspend fun setUseDefaultAppIcons(useDefault: Boolean) {
+        dataStore.edit { prefs ->
+            if (useDefault) {
+                prefs[USE_DEFAULT_APP_ICONS_KEY] = true
+                prefs.remove(SELECTED_ICON_PACK_KEY)
+            } else {
+                prefs.remove(USE_DEFAULT_APP_ICONS_KEY)
+            }
+        }
+    }
+
+    /** Shape applied to rendered icons; default keeps each icon's own shape. */
+    val iconShapeFlow: Flow<IconShape> =
+            dataStore.data.map { prefs -> IconShape.fromStorage(prefs[ICON_SHAPE_KEY]) }
+
+    suspend fun setIconShape(shape: IconShape) {
+        dataStore.edit { prefs ->
+            if (shape == IconShape.DEFAULT) prefs.remove(ICON_SHAPE_KEY)
+            else prefs[ICON_SHAPE_KEY] = shape.storageName
+        }
+    }
 
     suspend fun setSelectedIconPack(packageName: String) {
         val trimmed = packageName.trim()
