@@ -105,6 +105,9 @@ constructor(
     /** Marks the selected-pack preference read at least once after process start. */
     private val preferencePrimed = AtomicReference<String?>(null)
 
+    /** True when the user explicitly chose default (system) app icons over any pack. */
+    private val useDefaultIcons = AtomicBoolean(false)
+
     /** Application-scoped collector for persisted selection (see init). */
     private val preferenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -173,6 +176,12 @@ constructor(
             }
         }
         preferenceScope.launch {
+            preferencesManager.useDefaultAppIconsFlow.collect { useDefault ->
+                val changed = useDefaultIcons.getAndSet(useDefault)
+                if (changed != useDefault) invalidate()
+            }
+        }
+        preferenceScope.launch {
             preferencesManager.selectedIconPackFlow.collect { selected ->
                 setSelectedPackage(selected)
             }
@@ -199,6 +208,8 @@ constructor(
      * otherwise automatic selection picks among all discovered packs.
      */
     private fun resolveActivePack(selected: String?): String? {
+        // Explicit default-icons choice: use each app's own icon; resolve no pack.
+        if (useDefaultIcons.get()) return null
         if (selected != null && ArcticonsPackages.isPackageInstalled(context.packageManager, selected)) {
             return selected
         }

@@ -27,13 +27,18 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.data.model.LauncherFontScale
 import com.lu4p.fokuslauncher.data.model.PhotoWallpaperOutlineWidthDp
 import com.lu4p.fokuslauncher.ui.theme.LauncherIconGlowSpec
 import com.lu4p.fokuslauncher.ui.theme.LocalLauncherFontScale
 import com.lu4p.fokuslauncher.ui.theme.LocalLauncherIconGlow
+import com.lu4p.fokuslauncher.ui.theme.LocalIconShape
 import com.lu4p.fokuslauncher.ui.theme.LocalPhotoWallpaperOutlineWidthDp
 import com.lu4p.fokuslauncher.ui.theme.launcherIconDp
+
+/** Corner radius ratio for the user-selected squircle icon shape (system-like rounded square). */
+private const val SQUIRCLE_CORNER_RATIO = 0.28f
 
 /** How far the photo backdrop circle of an outlined [LauncherIcon] extends past its bounds. */
 internal fun launcherIconBackdropPadding(outlineWidthDp: Float): Dp {
@@ -90,9 +95,10 @@ fun LauncherIcon(
 ) {
     if (drawable == null) return
     val density = LocalDensity.current
+    val iconShape = LocalIconShape.current
 
     val (painter, canTint) =
-        remember(drawable, density, iconSize, forceTint) {
+        remember(drawable, density, iconSize, forceTint, iconShape) {
             val sizePx = with(density) { iconSize.toPx() }.toInt().coerceAtLeast(1)
 
             var finalDrawable: Drawable = drawable
@@ -100,6 +106,9 @@ fun LauncherIcon(
             // True when the drawn bitmap must be clipped to a circle (adaptive
             // composites carrying their own painted background).
             var maskCircularBackground = false
+            // User-selected shape override; when not AS_SHIPPED it clips every icon,
+            // replacing the pack-drawn shape (square Material You tiles become round).
+            val shapeOverride = iconShape
             // With forceTint, assume a plain vector glyph that needs launcher tinting.
             // Shape detection below refines this: a drawable carrying its own background
             // or a real monochrome layer must not inherit the assumption.
@@ -154,7 +163,7 @@ fun LauncherIcon(
                         sizePx - offset
                     )
                     finalDrawable.draw(canvas)
-                    if (maskCircularBackground) {
+                    if (maskCircularBackground || shapeOverride == IconShape.CIRCLE) {
                         // Circle-masking clipped composites: punch out the corners
                         // so the launcher shows its own chrome behind the icon shape.
                         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -163,10 +172,42 @@ fun LauncherIcon(
                         )
                         val radius = sizePx / 2f
                         canvas.drawCircle(radius, radius, radius, paint)
+                    } else if (shapeOverride == IconShape.SQUIRCLE) {
+                        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                        paint.xfermode = android.graphics.PorterDuffXfermode(
+                                android.graphics.PorterDuff.Mode.DST_IN
+                        )
+                        val corner = sizePx * SQUIRCLE_CORNER_RATIO
+                        canvas.drawRoundRect(
+                                0f, 0f, sizePx.toFloat(), sizePx.toFloat(),
+                                corner, corner, paint,
+                        )
                     }
                     bmp
                 } else {
-                    finalDrawable.toBitmap(width = sizePx, height = sizePx)
+                    val plain = finalDrawable.toBitmap(width = sizePx, height = sizePx)
+                    when (shapeOverride) {
+                        IconShape.CIRCLE -> {
+                            val mask = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                            val maskCanvas = android.graphics.Canvas(mask)
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+                            val radius = sizePx / 2f
+                            maskCanvas.drawCircle(radius, radius, radius, paint)
+                            android.graphics.Canvas(plain).drawBitmap(mask, 0f, 0f, paint)
+                        }
+                        IconShape.SQUIRCLE -> {
+                            val mask = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+                            val maskCanvas = android.graphics.Canvas(mask)
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                            paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+                            val corner = sizePx * SQUIRCLE_CORNER_RATIO
+                            maskCanvas.drawRoundRect(0f, 0f, sizePx.toFloat(), sizePx.toFloat(), corner, corner, paint)
+                            android.graphics.Canvas(plain).drawBitmap(mask, 0f, 0f, paint)
+                        }
+                        IconShape.AS_SHIPPED -> {}
+                    }
+                    plain
                 }
             BitmapPainter(bitmap.asImageBitmap()) to monochrome
         }

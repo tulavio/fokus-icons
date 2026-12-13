@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontFamily
 import com.lu4p.fokuslauncher.data.model.LauncherFontScale
+import com.lu4p.fokuslauncher.data.model.IconShape
 import com.lu4p.fokuslauncher.data.model.LauncherVisualStyle
 import com.lu4p.fokuslauncher.ui.util.ProvideSystemClickSound
 
@@ -71,6 +72,7 @@ fun FokusLauncherTheme(
         fontScale: Float = 1f,
         visualStyle: LauncherVisualStyle = LauncherVisualStyle.CLASSIC,
         glowEnabled: Boolean = false,
+        iconShape: IconShape = IconShape.DEFAULT,
         content: @Composable () -> Unit
 ) {
     val colorScheme = remember(visualStyle) { fokusColorSchemeFor(visualStyle) }
@@ -101,6 +103,7 @@ fun FokusLauncherTheme(
             LocalOverscrollFactory provides null,
             LocalLauncherFontScale provides resolvedIconScale,
             LocalLauncherIconGlow provides iconGlow,
+            LocalIconShape provides iconShape,
     ) {
         ProvideSystemClickSound {
             MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)

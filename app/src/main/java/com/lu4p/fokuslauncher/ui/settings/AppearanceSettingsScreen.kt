@@ -278,6 +278,31 @@ fun AppearanceSettingsScreen(
             }
 
             if (uiState.useArcticonsDrawerIcons && uiState.arcticonsInstalled) item {
+                SettingsToggleRow(
+                        label = stringResource(R.string.settings_icon_pack_default),
+                        checked = uiState.useDefaultAppIcons,
+                        onCheckedChange = { checked ->
+                            viewModel.setUseDefaultAppIcons(checked)
+                        },
+                        subtitle =
+                                stringResource(
+                                        if (uiState.useDefaultAppIcons) {
+                                            R.string.settings_icon_pack_default_subtitle_on
+                                        } else {
+                                            R.string.settings_icon_pack_default_subtitle_off
+                                        }
+                                ),
+                )
+            }
+
+            if (uiState.useArcticonsDrawerIcons && !uiState.useDefaultAppIcons) item {
+                IconShapeRow(
+                        currentShape = uiState.iconShape,
+                        onShapeChanged = viewModel::setIconShape,
+                )
+            }
+
+            if (uiState.useArcticonsDrawerIcons && !uiState.useDefaultAppIcons && uiState.arcticonsInstalled) item {
                 val packExpanded = packPickerExpanded
                 val onPackExpandedChange =
                         rememberBooleanChangeWithSystemSound { packPickerExpanded = it }
