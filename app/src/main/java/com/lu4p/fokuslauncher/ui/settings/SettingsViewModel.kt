@@ -254,6 +254,13 @@ constructor(
     val installedIconPacks: StateFlow<List<IconPackInfo>> =
             _installedIconPacks.asStateFlow()
 
+    /**
+     * Installer truth: true when any icon pack is installed, regardless of the active
+     * selection. Unlike [ArcticonsIconPackRepository.installedPackage], this stays true
+     * in default-icons mode so the master toggle does not glitch off.
+     */
+    private val iconPacksInstalledFlow = arcticonsIconPackRepository.anyPackInstalled
+
     val installedFontFamilies: StateFlow<List<String>> = _installedFontFamilies.asStateFlow()
     private val privateSpaceRefreshTick = MutableStateFlow(0)
 
@@ -515,7 +522,8 @@ constructor(
                                 ) { homeIconMode, selectedIconPack, activePack ->
                                     Triple(homeIconMode, selectedIconPack, activePack)
                                 },
-                            ) { landscapeArcticonsDefault, iconModeSelectedActive ->
+                                iconPacksInstalledFlow,
+                            ) { landscapeArcticonsDefault, iconModeSelectedActive, packsInstalled ->
                                 LookIconPrefs(
                                         allowLandscape = landscapeArcticonsDefault.first,
                                         useArcticonsDrawerIcons = landscapeArcticonsDefault.second,
@@ -523,12 +531,13 @@ constructor(
                                         homeAppIconMode = HomeAppIconMode.fromStored(iconModeSelectedActive.first),
                                         selectedIconPack = iconModeSelectedActive.second,
                                         activeIconPack = iconModeSelectedActive.third,
+                                        packsInstalled = packsInstalled,
                                 )
                             },
                     ) { fontOutlineDrawer, localeTag, homeAlignment, landscapeAndIcons ->
                         val (fontVisual, outlineWidthDp, drawerOverlayIntensity) = fontOutlineDrawer
                         val icons = landscapeAndIcons
-                        val arcticonsInstalled = icons.activeIconPack != null
+                        val arcticonsInstalled = icons.packsInstalled
                         LookPrefs(
                                 launcherFontFamilyName = fontVisual.family,
                                 hasCustomFontFile = customFontStore.hasStoredFont(),
@@ -549,6 +558,7 @@ constructor(
                                 homeAlignment = homeAlignment,
                                 allowLandscapeRotation = icons.allowLandscape,
                                 iconShape = fontOutlineDrawer.shape,
+                                packsInstalled = icons.packsInstalled,
                         )
                     }
             val lockRailPrefsFlow =
@@ -828,6 +838,7 @@ constructor(
             val homeAppIconMode: HomeAppIconMode,
             val selectedIconPack: String,
             val activeIconPack: String?,
+            val packsInstalled: Boolean,
     )
 
     private data class LookPrefs(
@@ -842,6 +853,7 @@ constructor(
             val useDefaultAppIcons: Boolean = false,
             val iconShape: IconShape = IconShape.DEFAULT,
             val arcticonsInstalled: Boolean,
+            val packsInstalled: Boolean = false,
             val selectedIconPack: String,
             val activeIconPack: String?,
             val homeUsesPhotoWallpaper: Boolean,
@@ -1280,7 +1292,9 @@ constructor(
     fun setUseArcticonsDrawerIcons(enabled: Boolean): Boolean {
         if (enabled) {
             arcticonsIconPackRepository.refreshInstalledPackage()
-            if (!arcticonsIconPackRepository.isIconPackInstalled()) {
+            // Installer truth, not active-pack: default-icons mode resolves no active
+            // pack, and gating on it made the master toggle impossible to re-enable.
+            if (!arcticonsIconPackRepository.anyPackInstalled.value) {
                 return false
             }
         }

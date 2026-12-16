@@ -88,6 +88,14 @@ constructor(
     private val _installedPackage = MutableStateFlow<String?>(null)
     val installedPackage: StateFlow<String?> = _installedPackage.asStateFlow()
 
+    /**
+     * Installer truth: true when any icon pack is installed, regardless of the active
+     * selection. Unlike [installedPackage] this stays true in default-icons mode so UI
+     * gating (master icon toggle) does not glitch off when default icons are chosen.
+     */
+    private val _anyPackInstalled = MutableStateFlow(false)
+    val anyPackInstalled: StateFlow<Boolean> = _anyPackInstalled.asStateFlow()
+
     /** appListStableKey â†’ resolved component (or [COMPONENT_MISS] sentinel). */
     private val componentCache = ConcurrentHashMap<String, ComponentName>()
 
@@ -198,6 +206,10 @@ constructor(
         val installed = resolveActivePack(selected)
         val previous = _installedPackage.value
         _installedPackage.value = installed
+        // Installer truth is independent of the default-icons override:
+        // any discovered pack counts, even when no pack is active.
+        _anyPackInstalled.value =
+                IconPackPackages.findInstalledIconPacks(context.packageManager).isNotEmpty()
         if (previous != installed) {
             clearCaches()
         }

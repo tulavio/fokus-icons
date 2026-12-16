@@ -47,6 +47,9 @@ import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
 import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
 import com.lu4p.fokuslauncher.ui.util.rememberBooleanChangeWithSystemSound
 
+/** Sentinel pack-picker entry meaning "no pack: use each app's own icon". */
+private const val DEFAULT_ICONS_PACKAGE_NAME = "__default_app_icons__"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceSettingsScreen(
@@ -277,56 +280,57 @@ fun AppearanceSettingsScreen(
                 )
             }
 
-            if (uiState.useArcticonsDrawerIcons && uiState.arcticonsInstalled) item {
-                SettingsToggleRow(
-                        label = stringResource(R.string.settings_icon_pack_default),
-                        checked = uiState.useDefaultAppIcons,
-                        onCheckedChange = { checked ->
-                            viewModel.setUseDefaultAppIcons(checked)
-                        },
-                        subtitle =
-                                stringResource(
-                                        if (uiState.useDefaultAppIcons) {
-                                            R.string.settings_icon_pack_default_subtitle_on
-                                        } else {
-                                            R.string.settings_icon_pack_default_subtitle_off
-                                        }
-                                ),
-                )
-            }
-
-            if (uiState.useArcticonsDrawerIcons && !uiState.useDefaultAppIcons) item {
+            if (uiState.useArcticonsDrawerIcons) item {
                 IconShapeRow(
                         currentShape = uiState.iconShape,
                         onShapeChanged = viewModel::setIconShape,
                 )
             }
 
-            if (uiState.useArcticonsDrawerIcons && !uiState.useDefaultAppIcons && uiState.arcticonsInstalled) item {
+            if (uiState.useArcticonsDrawerIcons) item {
                 val packExpanded = packPickerExpanded
                 val onPackExpandedChange =
                         rememberBooleanChangeWithSystemSound { packPickerExpanded = it }
                 val packOptions = installedIconPacks
-                // Nothing selected = automatic: show the pack currently in effect.
+                // Sentinel entry: default (each app's own icon), offered alongside packs.
+                val defaultIconEntry = IconPackInfo(DEFAULT_ICONS_PACKAGE_NAME, "")
+                val dropdownOptions = listOf(defaultIconEntry) + packOptions
+                val defaultLabel = stringResource(R.string.settings_icon_pack_default)
+                // Default-icons mode: show the default label; else show the selected pack,
+                // or the pack currently in effect (nothing selected = automatic).
                 val selectedPackLabel =
-                        packOptions
-                                .firstOrNull { it.packageName == uiState.selectedIconPack }
-                                ?.label
-                                ?: packOptions
-                                        .firstOrNull {
-                                            it.packageName == uiState.activeIconPack
-                                        }
-                                        ?.label.orEmpty()
+                        if (uiState.useDefaultAppIcons) {
+                            defaultLabel
+                        } else {
+                            packOptions
+                                    .firstOrNull { it.packageName == uiState.selectedIconPack }
+                                    ?.label
+                                    ?: packOptions
+                                            .firstOrNull {
+                                                it.packageName == uiState.activeIconPack
+                                            }
+                                            ?.label.orEmpty()
+                        }
                 SettingsDropdown(
                         title = stringResource(R.string.settings_icon_pack_picker),
-                        options = packOptions,
+                        options = dropdownOptions,
                         expanded = packExpanded,
                         onExpandedChange = onPackExpandedChange,
                         selectedDisplayText = selectedPackLabel,
-                        fieldEnabled = installedIconPacks.isNotEmpty(),
-                        itemContent = { pack -> Text(pack.label) },
+                        fieldEnabled = true,
+                        itemContent = { pack ->
+                            Text(
+                                    if (pack.packageName == DEFAULT_ICONS_PACKAGE_NAME) defaultLabel
+                                    else pack.label
+                            )
+                        },
                         onItemSelected = { pack ->
-                            viewModel.setSelectedIconPack(pack.packageName)
+                            if (pack.packageName == DEFAULT_ICONS_PACKAGE_NAME) {
+                                viewModel.setUseDefaultAppIcons(true)
+                            } else {
+                                viewModel.setUseDefaultAppIcons(false)
+                                viewModel.setSelectedIconPack(pack.packageName)
+                            }
                         },
                 )
             }
