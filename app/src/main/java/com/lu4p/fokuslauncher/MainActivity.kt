@@ -11,8 +11,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -24,6 +31,7 @@ import com.lu4p.fokuslauncher.data.model.LauncherFontScale
 import com.lu4p.fokuslauncher.data.model.LauncherAppearance
 import com.lu4p.fokuslauncher.data.model.LauncherVisualStyle
 import com.lu4p.fokuslauncher.data.repository.AppRepository
+import com.lu4p.fokuslauncher.data.repository.LiveWallpaperRepository
 import com.lu4p.fokuslauncher.ui.navigation.FokusNavGraph
 import com.lu4p.fokuslauncher.ui.navigation.LauncherHomeCoordinatorViewModel
 import com.lu4p.fokuslauncher.data.model.IconShape
@@ -50,6 +58,9 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var customFontStore: CustomFontStore
 
+    @Inject
+    lateinit var liveWallpaperRepository: LiveWallpaperRepository
+
     private val launcherHomeCoordinator: LauncherHomeCoordinatorViewModel by viewModels()
 
     private var shouldShowStatusBar: Boolean = false
@@ -74,6 +85,7 @@ class MainActivity : AppCompatActivity() {
         window.decorView.isSoundEffectsEnabled = true
         window.decorView.overScrollMode = View.OVER_SCROLL_NEVER
         applySystemBarsAppearance()
+        liveWallpaperRepository.ensureStarted()
         lifecycleScope.launch {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
                 withContext(Dispatchers.IO) {
@@ -113,6 +125,7 @@ class MainActivity : AppCompatActivity() {
             val launcherIconShape by produceState(IconShape.DEFAULT) {
                 preferencesManager.iconShapeFlow.collect { value = it }
             }
+            val liveWallpaper by liveWallpaperRepository.wallpaper.collectAsState()
             ProvideAppLocale(localeTag = appLocaleTag) {
                 val wallpaperIsPhoto = launcherAppearance.usesPhotoWallpaper
                 FokusLauncherTheme(
@@ -127,7 +140,20 @@ class MainActivity : AppCompatActivity() {
                         glowEnabled = launcherAppearance.glowEnabled && !wallpaperIsPhoto,
                         iconShape = launcherIconShape,
                 ) {
-                    FokusNavGraph()
+                    // Draw the system wallpaper inside the window so the recents snapshot
+                    // contains real wallpaper pixels (SystemUI then blurs them instead of
+                    // substituting a flat fallback color behind the transparent window).
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        liveWallpaper?.let { wallpaper ->
+                            Image(
+                                    bitmap = wallpaper,
+                                    contentDescription = null,
+                                    modifier = Modifier.matchParentSize(),
+                                    contentScale = ContentScale.Crop,
+                            )
+                        }
+                        FokusNavGraph()
+                    }
                 }
             }
         }
@@ -155,6 +181,8 @@ class MainActivity : AppCompatActivity() {
         // AOSP can leave ViewRootImpl drawing suppressed after sleep/wake with another app on top.
         window.decorView.removeCallbacks(frozenRendererCheck)
         window.decorView.postDelayed(frozenRendererCheck, FrozenRendererRecovery.CHECK_DELAY_MS)
+        // Wallpaper may have changed while we were paused (e.g. hourly rotation).
+        liveWallpaperRepository.refresh()
     }
 
     override fun onPause() {
