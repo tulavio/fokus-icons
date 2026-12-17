@@ -1,6 +1,7 @@
 package com.lu4p.fokuslauncher.ui.drawer
 
 import android.content.ComponentName
+import android.graphics.drawable.Drawable
 import android.content.Context
 import android.content.Intent
 import android.os.Process
@@ -398,19 +399,19 @@ constructor(
 
     private fun observeArcticonsDrawerIcons() {
         viewModelScope.launch {
-            combine(
-                            preferencesManager.useArcticonsDrawerIconsFlow,
-                            arcticonsIconPackRepository.installedPackage.map { it != null },
-                    ) { enabled, installed ->
-                        enabled && installed
-                    }
+            preferencesManager.useArcticonsDrawerIconsFlow.map { enabled ->
+                // Default-icons mode has no active pack but still shows icons
+                // (each app's own drawable); do not gate on active-pack presence.
+                enabled
+            }
                     .collect { showIcons ->
                         _uiState.update { it.copy(useArcticonsDrawerIcons = showIcons) }
                     }
         }
     }
 
-    suspend fun loadArcticonsIcon(app: AppInfo) = arcticonsIconPackRepository.getIcon(app)
+    suspend fun loadArcticonsIcon(app: AppInfo): Drawable? =
+            arcticonsIconPackRepository.getIcon(app) ?: app.icon
 
     /** Active pack identity; rows re-load icons when this changes. */
     val activeIconPack: StateFlow<String?> = arcticonsIconPackRepository.installedPackage

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -1109,9 +1110,10 @@ class HomeViewModel @Inject constructor(
             combine(
                 preferencesManager.homeAppIconModeFlow,
                 preferencesManager.useArcticonsDrawerIconsFlow,
-                arcticonsIconPackRepository.installedPackage,
-            ) { mode, enabled, installed ->
-                if (!enabled || installed == null) HomeAppIconMode.TEXT else HomeAppIconMode.fromStored(mode)
+            ) { mode, enabled ->
+                // Default-icons mode has no active pack; the mode still applies
+                // (icons come from each app's own drawable).
+                if (!enabled) HomeAppIconMode.TEXT else HomeAppIconMode.fromStored(mode)
             }
         ) { mode ->
             _uiState.value = _uiState.value.copy(homeAppIconMode = mode)
@@ -1126,7 +1128,8 @@ class HomeViewModel @Inject constructor(
 
     val activeHomePack: StateFlow<String?> = arcticonsIconPackRepository.installedPackage
 
-    suspend fun loadArcticonsIcon(app: AppInfo) = arcticonsIconPackRepository.getIcon(app)
+    suspend fun loadArcticonsIcon(app: AppInfo): Drawable? =
+            arcticonsIconPackRepository.getIcon(app) ?: app.icon
 
     /** True when the active pack wants launcher tinting (plain-vector Arcticons). */
     fun isIconPackMonochrome(activePack: String? = arcticonsIconPackRepository.installedPackage.value) =
