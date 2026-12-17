@@ -113,8 +113,8 @@ android {
         applicationId = "io.github.tulavio.fokusicons"
         minSdk = 26
         targetSdk = 36
-        versionCode = 61
-        versionName = "1.11.1"
+        versionCode = 62
+        versionName = "1.11.2"
 
         testInstrumentationRunner = "com.lu4p.fokuslauncher.HiltTestRunner"
     }
